@@ -95,14 +95,14 @@ Tutorial.updateById = (id, tutorial, result) => {
 };
 
 Tutorial.remove = (id, result) => {
-  sql.query("DELETE FROM tutorials WHERE id = ?", id, (err, res) => {
+  sql.query("DELETE FROM tutorials WHERE id = $1", [id], (err, res) => {
     if (err) {
       console.log("error: ", err);
-      result(null, err);
+      result(err, null);
       return;
     }
 
-    if (res.affectedRows == 0) {
+    if (res.rowCount === 0) {
       // not found Tutorial with the id
       result({ kind: "not_found" }, null);
       return;
