@@ -111,10 +111,15 @@ exports.update = (req, res) => {
 
 // Delete a Tutorial with the specified id in the request
 exports.delete = (req, res) => {
-  Tutorial.remove(req.params.id, (err, data) => {
+  const id = req.params.id;
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+    return res.status(400).send({ message: "Invalid tutorial id." });
+  }
+
+  Tutorial.remove(id, (err, data) => {
     if (err) {
       if (err.kind === "not_found") {
-        res.status(500).send({
+        res.status(404).send({
           message: `Not found Tutorial with id ${req.params.id}.`
         });
       } else {
