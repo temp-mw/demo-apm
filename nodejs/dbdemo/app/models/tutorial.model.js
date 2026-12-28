@@ -8,16 +8,21 @@ const Tutorial = function(tutorial) {
 };
 
 Tutorial.create = (newTutorial, result) => {
-  sql.query("INSERT INTO tutorials SET ?", newTutorial, (err, res) => {
-    if (err) {
-      console.log("error: ", err);
-      result(err, null);
-      return;
-    }
+  sql.query(
+    "INSERT INTO tutorials (title, description, published) VALUES ($1, $2, $3) RETURNING id",
+    [newTutorial.title, newTutorial.description, newTutorial.published],
+    (err, res) => {
+      if (err) {
+        console.log("error: ", err);
+        result(err, null);
+        return;
+      }
 
-    console.log("created tutorial: ", { id: res.insertId, ...newTutorial });
-    result(null, { id: res.insertId, ...newTutorial });
-  });
+      const id = res.rows[0].id;
+      console.log("created tutorial: ", { id: id, ...newTutorial });
+      result(null, { id: id, ...newTutorial });
+    }
+  );
 };
 
 Tutorial.findById = (id, result) => {
@@ -73,16 +78,16 @@ Tutorial.getAllPublished = result => {
 
 Tutorial.updateById = (id, tutorial, result) => {
   sql.query(
-    "UPDATE tutorials SET title = ?, description = ?, published = ? WHERE id = ?",
+    "UPDATE tutorials SET title = $1, description = $2, published = $3 WHERE id = $4",
     [tutorial.title, tutorial.description, tutorial.published, id],
     (err, res) => {
       if (err) {
         console.log("error: ", err);
-        result(null, err);
+        result(err, null);
         return;
       }
 
-      if (res.affectedRows == 0) {
+      if (res.rowCount == 0) {
         // not found Tutorial with the id
         result({ kind: "not_found" }, null);
         return;
@@ -95,14 +100,14 @@ Tutorial.updateById = (id, tutorial, result) => {
 };
 
 Tutorial.remove = (id, result) => {
-  sql.query("DELETE FROM tutorials WHERE id = ?", id, (err, res) => {
+  sql.query("DELETE FROM tutorials WHERE id = $1", [id], (err, res) => {
     if (err) {
       console.log("error: ", err);
-      result(null, err);
+      result(err, null);
       return;
     }
 
-    if (res.affectedRows == 0) {
+    if (res.rowCount == 0) {
       // not found Tutorial with the id
       result({ kind: "not_found" }, null);
       return;

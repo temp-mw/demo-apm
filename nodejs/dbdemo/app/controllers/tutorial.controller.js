@@ -1,5 +1,7 @@
 const Tutorial = require("../models/tutorial.model.js");
 
+const isValidId = id => /^\d+$/.test(String(id));
+
 exports.ping = (req, res) => {
   // Validate request
 
@@ -12,8 +14,8 @@ exports.ping = (req, res) => {
 // Create and Save a new Tutorial
 exports.create = (req, res) => {
   // Validate request
-  if (!req.body) {
-    res.status(500).send({
+  if (!req.body || !req.body.title) {
+    return res.status(400).send({
       message: "Content can not be empty!"
     });
   }
@@ -82,8 +84,13 @@ exports.findAllPublished = (req, res) => {
 // Update a Tutorial identified by the id in the request
 exports.update = (req, res) => {
   // Validate Request
-  if (!req.body) {
-    res.status(500).send({
+  if (!isValidId(req.params.id)) {
+    return res.status(400).send({
+      message: `Invalid Tutorial id ${req.params.id}.`
+    });
+  }
+  if (!req.body || Object.keys(req.body).length === 0) {
+    return res.status(400).send({
       message: "Content can not be empty!"
     });
   }
@@ -111,6 +118,11 @@ exports.update = (req, res) => {
 
 // Delete a Tutorial with the specified id in the request
 exports.delete = (req, res) => {
+  if (!isValidId(req.params.id)) {
+    return res.status(400).send({
+      message: `Invalid Tutorial id ${req.params.id}.`
+    });
+  }
   Tutorial.remove(req.params.id, (err, data) => {
     if (err) {
       if (err.kind === "not_found") {
